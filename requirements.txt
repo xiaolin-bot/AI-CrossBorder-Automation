@@ -1,0 +1,23 @@
+# ── AI / LLM ──
+openai>=1.0
+crewai>=0.100
+browser-use>=0.13
+rembg>=2.0
+
+# ── 网络 / HTTP ──
+httpx>=0.27
+requests>=2.31
+
+# ── 1688 采集 ──
+search1688api>=2.0
+
+# ── 数据 / 图片 ──
+pillow>=10.0
+numpy>=1.26
+
+# ── 服务 ──
+uvicorn>=0.30
+python-dotenv>=1.0
+
+# ── 浏览器自动化 (1688-cli 备用方案) ──
+playwright>=1.45

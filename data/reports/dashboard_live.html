@@ -1,0 +1,554 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>跨境电商 AI · 仪表盘</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, 'PingFang SC', 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    background: #f5f5f7; color: #1d1d1f; padding: 28px 20px;
+  }
+  .container { max-width: 1360px; margin: 0 auto; }
+
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+  .header h1 { font-size: 22px; font-weight: 700; }
+  .header .meta { font-size: 12px; color: #86868b; margin-top: 2px; }
+  .header .right { display: flex; gap: 8px; align-items: center; }
+  .btn { padding: 6px 16px; border-radius: 18px; font-size: 12px; font-weight: 500; border: none; cursor: pointer; }
+  .btn-primary { background: #0071e3; color: #fff; }
+  .btn-primary:hover { background: #0077ed; }
+  .btn-outline { background: transparent; color: #0071e3; border: 1px solid #0071e3; }
+  .btn-outline:hover { background: #e8f0fe; }
+
+  .cards { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 16px; }
+  @media (max-width: 900px) { .cards { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 500px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+  .kpi { background: #fff; border-radius: 10px; padding: 14px 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+  .kpi .num { font-size: 24px; font-weight: 700; line-height: 1.2; }
+  .kpi .lbl { font-size: 11px; color: #86868b; margin-top: 2px; }
+
+  .section { margin-bottom: 16px; }
+  .section-title { font-size: 13px; font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .section-title .count { font-size: 11px; color: #86868b; font-weight: 400; }
+
+  .funnel { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
+  .fstep { text-align: center; padding: 6px 10px; border-radius: 8px; min-width: 42px; }
+  .fstep .c { font-size: 16px; font-weight: 700; }
+  .fstep .l { font-size: 9px; opacity: 0.7; }
+  .farr { color: #d2d2d7; font-size: 12px; }
+  .s-d { background: #f5f5f7; color: #86868b; }
+  .s-a { background: #e8f0fe; color: #0071e3; }
+  .s-c { background: #e8f8ee; color: #30d158; }
+  .s-t { background: #fef5e8; color: #b86200; }
+  .s-w { background: #e8f8ee; color: #248a3d; }
+  .s-l { background: #fde8e8; color: #bf3a2b; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+  .panel { background: #fff; border-radius: 10px; padding: 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+  .panel-title { font-size: 11px; font-weight: 600; color: #86868b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+  .chart-box { height: 160px; }
+  .chart-tall { height: 200px; }
+
+  .review-list { display: flex; flex-direction: column; gap: 6px; }
+  .review-item {
+    display: flex; align-items: center; gap: 10px;
+    background: #fff; border-radius: 10px; padding: 10px 14px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    flex-wrap: wrap;
+  }
+  .review-item .thumb {
+    width: 48px; height: 48px; border-radius: 6px;
+    background-size: cover; background-position: center;
+    flex-shrink: 0; border: 1px solid #f0f0f0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 700; color: #fff;
+  }
+  .review-item .info { flex: 1; min-width: 180px; }
+  .review-item .info .t { font-size: 13px; font-weight: 500; }
+  .review-item .info .s { font-size: 11px; color: #86868b; margin-top: 1px; }
+  .review-item .price-col { text-align: right; min-width: 90px; }
+  .review-item .price-col .p { font-size: 14px; font-weight: 600; color: #1d1d1f; }
+  .review-item .price-col .l { font-size: 10px; color: #86868b; }
+  .review-item .margin-badge {
+    display: inline-block; padding: 2px 8px; border-radius: 8px;
+    font-size: 10px; font-weight: 600; margin-top: 2px;
+  }
+  .margin-safe { background: #e8f8ee; color: #248a3d; }
+  .margin-warn { background: #fef5e8; color: #b86200; }
+  .margin-danger { background: #fde8e8; color: #bf3a2b; }
+
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 10px; font-weight: 500; }
+  .tag-h { background: #e8f8ee; color: #248a3d; }
+  .tag-m { background: #fef5e8; color: #b86200; }
+  .tag-l { background: #f5f5f7; color: #aeaeb2; }
+  .tag-w { background: #e8f8ee; color: #248a3d; }
+  .tag-ls { background: #fde8e8; color: #bf3a2b; }
+  .tag-t { background: #fef5e8; color: #b86200; }
+
+  .modal-overlay { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.4); z-index:1000; justify-content:center; align-items:center; }
+  .modal-overlay.active { display: flex; }
+  .modal { background:#fff; border-radius:16px; padding:24px 28px; max-width:680px; width:92%; max-height:85vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,0.15); }
+  .modal h2 { font-size:17px; font-weight:600; margin-bottom:16px; }
+  .modal .row { display:flex; gap:12px; margin-bottom:10px; flex-wrap:wrap; }
+  .modal .field { flex:1; min-width:120px; }
+  .modal .field label { font-size:11px; color:#86868b; display:block; margin-bottom:2px; }
+  .modal .field .v { font-size:13px; line-height:1.5; }
+  .modal .field input { width:100%; padding:7px 10px; border:1px solid #d2d2d7; border-radius:8px; font-size:13px; }
+  .modal .field input:focus { border-color:#0071e3; outline:none; }
+  .modal .btn-row { display:flex; gap:8px; margin-top:16px; justify-content:flex-end; }
+  .btn-pub { background:#0071e3; color:#fff; padding:8px 24px; border-radius:20px; font-size:13px; border:none; cursor:pointer; }
+  .btn-pub:hover { background:#0077ed; }
+  .btn-cancel { background:#f5f5f7; color:#1d1d1f; padding:8px 24px; border-radius:20px; font-size:13px; border:none; cursor:pointer; }
+  .btn-del {
+    background: none; border: none; color: #aeaeb2; font-size: 16px;
+    cursor: pointer; padding: 2px 6px; border-radius: 4px; line-height: 1;
+    transition: all 0.15s; flex-shrink: 0;
+  }
+  .btn-del:hover { background: #fde8e8; color: #bf3a2b; }
+  .btn-source {
+    font-size: 11px; color: #86868b; text-decoration: none;
+    padding: 3px 8px; border-radius: 10px; border: 1px solid #e5e5ea;
+    white-space: nowrap; flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .btn-source:hover { color: #0071e3; border-color: #0071e3; background: #e8f0fe; }
+
+  .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#1d1d1f; color:#fff; padding:8px 20px; border-radius:8px; font-size:13px; display:none; z-index:2000; white-space:nowrap; }
+  .toast.show { display:block; }
+
+  .empty-state { text-align:center; padding:32px 16px; color:#aeaeb2; font-size:13px; }
+  .cost-table { font-size:12px; width:100%; }
+  .cost-table td { padding:3px 0; }
+  .cost-table .r { text-align:right; }
+  .pagination { display:flex; gap:6px; justify-content:center; align-items:center; margin-top:12px; flex-wrap:wrap; }
+  .page-btn {
+    padding:4px 12px; border-radius:8px; font-size:12px; border:1px solid #d2d2d7;
+    background:#fff; cursor:pointer; color:#1d1d1f; transition:all 0.15s;
+  }
+  .page-btn:hover { border-color:#0071e3; color:#0071e3; }
+  .page-btn.active { background:#0071e3; color:#fff; border-color:#0071e3; }
+  .page-btn:disabled { opacity:0.4; cursor:default; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header class="header">
+  <div>
+    <h1>跨境电商 AI 助手</h1>
+    <div class="meta" id="meta">加载中...</div>
+  </div>
+  <div class="right">
+    <button class="btn btn-outline" onclick="collectData()">采集 1688</button>
+    <button class="btn btn-primary" onclick="refresh()">刷新</button>
+  </div>
+</header>
+
+<!-- KPI -->
+<div class="cards" id="kpiCards">
+  <div class="kpi"><div class="num">-</div><div class="lbl">累计采集</div></div>
+  <div class="kpi"><div class="num">-</div><div class="lbl">AI 评分</div></div>
+  <div class="kpi"><div class="num">-</div><div class="lbl">待审核</div></div>
+  <div class="kpi"><div class="num">-</div><div class="lbl">已发布</div></div>
+  <div class="kpi"><div class="num">-</div><div class="lbl">赢家</div></div>
+  <div class="kpi"><div class="num">-</div><div class="lbl">输家</div></div>
+</div>
+
+<!-- Pipeline -->
+<div class="panel" style="margin-bottom:12px;padding:10px 16px;">
+  <div class="funnel" id="funnel">
+    <div class="fstep s-d"><div class="c">-</div><div class="l">已发现</div></div>
+    <div class="farr">→</div>
+    <div class="fstep s-a"><div class="c">-</div><div class="l">已分析</div></div>
+    <div class="farr">→</div>
+    <div class="fstep s-c"><div class="c">-</div><div class="l">候选</div></div>
+    <div class="farr">→</div>
+    <div class="fstep s-t"><div class="c">-</div><div class="l">测试中</div></div>
+    <div class="farr">→</div>
+    <div class="fstep s-w"><div class="c">-</div><div class="l">赢家</div></div>
+    <div class="fstep s-l"><div class="c">-</div><div class="l">输家</div></div>
+  </div>
+</div>
+
+<!-- Charts -->
+<div class="grid-2">
+  <div class="panel"><div class="panel-title">评分分布</div><div class="chart-box"><canvas id="chartScore"></canvas></div></div>
+  <div class="panel"><div class="panel-title">每日采集</div><div class="chart-box"><canvas id="chartTrend"></canvas></div></div>
+</div>
+
+<!-- 待审列表 -->
+<div class="section">
+  <div class="section-title">
+    待人工审核 <span class="count" id="pendingCount">(加载中...)</span>
+    <span style="margin-left:auto;font-weight:400;font-size:11px;color:#86868b;">成本=采购+物流+平台费 | 参考价=成本×1.5~2</span>
+  </div>
+  <div class="review-list" id="reviewList">
+    <div class="empty-state">加载中...</div>
+  </div>
+  <div class="pagination" id="pagination"></div>
+</div>
+
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalView">
+  <div class="modal">
+    <h2 id="modalTitle">审核商品</h2>
+    <div id="modalBody"></div>
+    <div class="row">
+      <div class="field"><label>售价 (USD)</label><input type="number" id="inputPrice" step="0.01" min="0"></div>
+      <div class="field"><label>库存数量</label><input type="number" id="inputQty" min="0" value="50"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>采购价 (CNY)</label><input type="number" id="inputPurchase" step="0.01" min="0"></div>
+      <div class="field"><label>国际运费 (USD)</label><input type="number" id="inputShipping" step="0.01" min="0" value="4.5"></div>
+    </div>
+    <div id="profitPreview" style="background:#f5f5f7;border-radius:8px;padding:10px 14px;margin-bottom:10px;font-size:12px;"></div>
+    <div class="btn-row">
+      <button class="btn-cancel" onclick="closeModal()">取消</button>
+      <button class="btn-pub" onclick="confirmPublish()">确认发布到 Shopify</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = "";
+const PAGE_SIZE = 50;
+let currentPid = "";
+let currentPage = 0;
+let totalItems = 0;
+let charts = {};
+
+function $(id) { return document.getElementById(id); }
+
+async function getJSON(url) {
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    const r = await fetch(url, { signal: controller.signal });
+    clearTimeout(timeout);
+    return await r.json();
+  } catch(e) {
+    return {ok: false, error: "无法连接服务器: " + e.message};
+  }
+}
+
+async function refresh() {
+  // 显示加载状态
+  $("kpiCards").innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:20px;color:#aeaeb2;">正在加载数据...</div>';
+
+  const offset = currentPage * PAGE_SIZE;
+  const [statsData, pendingData] = await Promise.all([
+    getJSON(API + "/api/stats"),
+    getJSON(API + "/api/pending?limit=" + PAGE_SIZE + "&offset=" + offset),
+  ]);
+
+  // KPI
+  if (statsData.ok && statsData.stats) {
+    const s = statsData.stats;
+    $("kpiCards").innerHTML = `
+      <div class="kpi"><div class="num">${s.scanned}</div><div class="lbl">累计采集</div></div>
+      <div class="kpi"><div class="num">${s.scored}</div><div class="lbl">AI 评分</div></div>
+      <div class="kpi"><div class="num">${s.pending_review}</div><div class="lbl">待审核</div></div>
+      <div class="kpi"><div class="num">${s.published}</div><div class="lbl">已发布</div></div>
+      <div class="kpi"><div class="num">${s.winners}</div><div class="lbl">赢家</div></div>
+      <div class="kpi"><div class="num">${s.losers}</div><div class="lbl">输家</div></div>
+    `;
+    $("meta").textContent = "共 " + s.tasks + " 次任务 · " + s.failed_tasks + " 次失败";
+
+    // Pipeline funnel
+    $("funnel").innerHTML = `
+      <div class="fstep s-d"><div class="c">${s.scanned}</div><div class="l">已发现</div></div>
+      <div class="farr">→</div>
+      <div class="fstep s-a"><div class="c">${s.scored}</div><div class="l">已分析</div></div>
+      <div class="farr">→</div>
+      <div class="fstep s-c"><div class="c">${s.pending_review}</div><div class="l">候选</div></div>
+      <div class="farr">→</div>
+      <div class="fstep s-t"><div class="c">${s.testing}</div><div class="l">测试中</div></div>
+      <div class="farr">→</div>
+      <div class="fstep s-w"><div class="c">${s.winners}</div><div class="l">赢家</div></div>
+      <div class="fstep s-l"><div class="c">${s.losers}</div><div class="l">输家</div></div>
+    `;
+
+    // Charts
+    renderCharts(s.score_distribution || [0,0,0,0,0], s.daily_trend || {labels:[],scanned:[],scored:[]});
+  } else {
+    $("kpiCards").innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:20px;color:#f85149;">加载失败: ' + (statsData.error || "未知错误") + '</div>';
+  }
+
+  // Pending list
+  if (pendingData.ok && pendingData.items) {
+    const items = pendingData.items;
+    totalItems = pendingData.total || items.length;
+    var start = currentPage * PAGE_SIZE + 1;
+    var end = start + items.length - 1;
+    $("pendingCount").textContent = "(" + start + "-" + end + "/" + totalItems + " 件)";
+    if (items.length > 0) {
+      $("reviewList").innerHTML = items.map(function(item) {
+        var tc = item.score >= 70 ? "tag-h" : item.score >= 40 ? "tag-m" : "tag-l";
+        var margin = item.net_margin_pct || 0;
+        var mc = margin >= 30 ? "margin-safe" : margin >= 15 ? "margin-warn" : "margin-danger";
+        return '<div class="review-item">' +
+          '<div class="thumb" data-pid="' + item.id + '"></div>' +
+          '<div class="info">' +
+            '<div class="t">' + esc(item.title || item.source_title) + '</div>' +
+            '<div class="s">' + esc(item.source_title) + ' <span class="tag ' + tc + '">' + item.score + '</span> ' + esc(item.verdict) + '</div>' +
+          '</div>' +
+          '<div class="price-col">' +
+            '<div class="p">$' + (item.suggested_price || "?") + '</div>' +
+            '<div class="l">采购 ¥' + (item.purchase_price || "?") + ' · 成本 $' + (item.cost || "?") + '</div>' +
+            '<span class="margin-badge ' + mc + '">净利 ' + margin + '%</span>' +
+          '</div>' +
+          '<button class="btn btn-primary" style="padding:5px 14px;font-size:12px;" onclick=\'showProduct("' + item.id + '")\'>查看定价</button>' +
+          '<a href="' + (item.source_url || '#') + '" target="_blank" class="btn-source" title="打开1688原链接">🔗 1688</a>' +
+          '<button class="btn-del" title="删除" onclick="delPending(\'' + item.id + '\')">✕</button>' +
+        '</div>';
+      }).join("");
+      // 延迟加载图片
+      loadAllImages(items);
+      renderPagination();
+    } else {
+      $("reviewList").innerHTML = '<div class="empty-state">暂无待审商品。</div>';
+    }
+  } else {
+    $("reviewList").innerHTML = '<div class="empty-state">加载失败: ' + (pendingData.error || "无法连接") + "</div>";
+  }
+
+}
+
+function renderCharts(scoreDist, dailyTrend) {
+  if (charts.score) charts.score.destroy();
+  if (charts.trend) charts.trend.destroy();
+
+  charts.score = new Chart($("chartScore"), {
+    type: "bar",
+    data: {
+      labels: ["0-19","20-39","40-59","60-79","80-100"],
+      datasets: [{ data: scoreDist, backgroundColor: ["#86868b","#aeaeb2","#b86200","#248a3d","#30d158"], borderRadius: 4 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+
+  charts.trend = new Chart($("chartTrend"), {
+    type: "line",
+    data: {
+      labels: dailyTrend.labels || [],
+      datasets: [
+        { label: "采集", data: dailyTrend.scanned || [], borderColor: "#0071e3", backgroundColor: "#0071e308", fill: true, tension: 0.3, pointRadius: 2 },
+        { label: "筛选", data: dailyTrend.scored || [], borderColor: "#30d158", backgroundColor: "#30d15808", fill: true, tension: 0.3, pointRadius: 2 }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { usePointStyle: true, boxWidth: 8, padding: 8 } } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+}
+
+async function showProduct(pid) {
+  currentPid = pid;
+  toast("加载中...");
+  try {
+    const data = await getJSON(API + "/api/product?id=" + encodeURIComponent(pid));
+    if (!data.ok) { toast("加载失败: " + (data.error || "")); return; }
+    const p = data.product;
+
+    let bp = "";
+    if (p.bullet_points && p.bullet_points.length > 0) {
+      bp = `<ul style="padding-left:16px;margin:0;">${p.bullet_points.map(b => `<li style="font-size:12px;margin-bottom:2px;">${esc(b)}</li>`).join("")}</ul>`;
+    }
+
+    $("modalTitle").textContent = "审核 · " + (p.title || "").substring(0, 40);
+    var urls = imageCache[pid] || p.image_urls || [];
+    var imgHtml = urls.length > 0
+      ? '<div style="display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;padding-bottom:4px;">' +
+        urls.map(u => '<img src="' + u + '" style="width:120px;height:120px;object-fit:cover;border-radius:8px;border:1px solid #f0f0f0;flex-shrink:0;" />').join("") +
+        '</div>'
+      : "";
+    var cb = p.cost_breakdown;
+    $("modalBody").innerHTML = imgHtml + `
+      <div class="row">
+        <div class="field"><label>AI 评分</label><div class="v"><span class="tag ${p.score>=70?'tag-h':p.score>=40?'tag-m':'tag-l'}">${p.score}</span> ${esc(p.verdict)}</div></div>
+        <div class="field"><label>来源</label><div class="v" style="font-size:11px;word-break:break-all;">${esc(p.source_title)}<br><a href="${esc(p.source_url)}" target="_blank" style="color:#0071e3;font-size:11px;">${esc(p.source_url||'无链接').substring(0,30)}...</a></div></div>
+      </div>
+      ${bp || ""}
+      <div class="row" style="margin-top:8px;">
+        <div class="field"><label>采购价 (CNY)</label><div class="v" style="font-size:16px;font-weight:700;">¥${p.purchase_price || "?"}</div></div>
+        <div class="field"><label>建议售价 (USD)</label><div class="v" style="font-size:16px;font-weight:700;color:#0071e3;">$${p.suggested_price}</div></div>
+        <div class="field"><label>净利率</label><div class="v" style="font-size:16px;font-weight:700;color:${(p.net_margin_pct||0)>=30?'#248a3d':'#bf3a2b'};">${p.net_margin_pct||'?'}%</div></div>
+      </div>
+      <table class="cost-table">
+        <tr><td>总成本</td><td class="r">$${p.cost_total || '?'}</td><td style="padding-left:16px;">盈亏平衡价</td><td class="r">$${p.breakeven || '?'}</td></tr>
+        <tr><td>国际运费</td><td class="r">$${p.shipping}</td><td style="padding-left:16px;">平台佣金</td><td class="r">${(p.platform_fee*100).toFixed(0)}%</td></tr>
+      </table>
+      ${cb ? `<div style="margin-top:8px;font-size:11px;color:#86868b;background:#fafafa;border-radius:8px;padding:8px 12px;"><strong>成本明细:</strong> 采购 $${cb.purchase||'?'} + 物流 $${cb.shipping||'?'} + 佣金 $${cb.platform_fee||'?'} + 支付 $${cb.payment_fee||'?'} + 关税 $${cb.tariff||'?'} + 退货 $${cb.return_loss||'?'}</div>` : ''}
+    `;
+    $("inputPrice").value = p.suggested_price || "";
+    $("inputQty").value = 50;
+    $("inputPurchase").value = p.purchase_price || "";
+    $("inputShipping").value = p.shipping || 4.5;
+    updateProfitPreview();
+    $("modalView").classList.add("active");
+    toast("");
+  } catch(e) {
+    toast("加载失败: " + e.message);
+  }
+}
+
+async function updateProfitPreview() {
+  const purchase = parseFloat($("inputPurchase").value) || 0;
+  const shipping = parseFloat($("inputShipping").value) || 4.5;
+  const price = parseFloat($("inputPrice").value) || 0;
+  if (purchase > 0 && price > 0) {
+    try {
+      const r = await fetch(API + "/api/profit", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ purchase_price: purchase, shipping: shipping, target_margin: 0.3 }),
+      });
+      const d = await r.json();
+      if (d.ok) {
+        $("profitPreview").innerHTML = `
+          <div style="display:flex;gap:16px;flex-wrap:wrap;">
+            <span>总成本: <strong>$${d.data.total_cost}</strong></span>
+            <span>建议售价: <strong>$${d.data.suggested_price}</strong></span>
+            <span>净利率: <strong>${d.data.net_margin}%</strong></span>
+            <span>ROI: <strong>${d.data.roi}%</strong></span>
+            <span>盈亏平衡: <strong>$${d.data.breakeven}</strong></span>
+          </div>`;
+        return;
+      }
+    } catch(e) {}
+  }
+  $("profitPreview").innerHTML = "填写采购价和售价后自动计算利润";
+}
+
+// 监听价格输入
+document.addEventListener("input", function(e) {
+  if (["inputPrice", "inputPurchase", "inputShipping"].includes(e.target.id)) {
+    updateProfitPreview();
+  }
+});
+
+async function confirmPublish() {
+  const price = parseFloat($("inputPrice").value);
+  const qty = parseInt($("inputQty").value) || 0;
+  if (!price || price <= 0) { toast("请填写售价"); return; }
+  closeModal();
+  toast("正在发布到 Shopify...");
+  const r = await fetch(API + "/api/publish", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ product_id: currentPid, price, quantity: qty }),
+  }).then(r => r.json());
+  if (r.ok) {
+    toast("发布成功! Shopify ID: " + r.shopify_id);
+    refresh();
+  } else {
+    toast("发布失败: " + (r.error || "未知错误"));
+  }
+}
+
+async function collectData() {
+  toast("正在采集 1688 数据并 AI 分析（约 2-5 分钟）...");
+  // 调用 Python 脚本
+  try {
+    const r = await fetch("/api/collect", { method: "POST" });
+    const d = await r.json();
+    if (d.ok) {
+      toast("采集完成!");
+      refresh();
+    } else {
+      toast("采集失败: " + d.error);
+    }
+  } catch(e) {
+    // 如果没有 /api/collect 接口，提示用户手动运行
+    toast("请在终端执行: python scripts/start_assistant.py now");
+  }
+}
+
+function closeModal() { $("modalView").classList.remove("active"); }
+
+async function delPending(pid) {
+  if (!confirm("确定删除该商品？\n\n" + pid)) return;
+  try {
+    const r = await fetch("/api/pending/delete?id=" + encodeURIComponent(pid));
+    const d = await r.json();
+    if (d.ok) {
+      toast("已删除");
+      refresh();
+    } else {
+      toast("删除失败: " + (d.error || ""));
+    }
+  } catch(e) {
+    toast("删除失败: " + e.message);
+  }
+}
+
+// 占位色（按标题首字母哈希着色）
+var placeholderColors = ['#0071e3','#5856d6','#ff9f0a','#34c759','#ff375f','#30d158','#0a84ff','#bf5af2','#ff6482','#32d74b'];
+function placeholderColor(text) {
+  var h = 0;
+  for (var i = 0; i < (text||'').length; i++) h = (h * 31 + text.charCodeAt(i)) & 0xffff;
+  return placeholderColors[h % placeholderColors.length];
+}
+function placeholderChar(text) { return ((text||'?')[0] || '?').toUpperCase(); }
+
+// 显示图片（只显示已缓存的，不额外调 API）
+var imageCache = {};
+function loadAllImages(items) {
+  for (var i = 0; i < items.length; i++) {
+    var item = items[i];
+    var thumb = document.querySelector('.thumb[data-pid="' + item.id + '"]');
+    if (!thumb) continue;
+    
+    var url = (item.image_urls && item.image_urls.length > 0 && item.image_urls[0]) ? item.image_urls[0] : '';
+    if (url) {
+      thumb.style.backgroundImage = 'url(' + url + ')';
+      thumb.textContent = '';
+    } else {
+      thumb.style.background = placeholderColor(item.title || item.source_title);
+      thumb.textContent = placeholderChar(item.title || item.source_title);
+    }
+  }
+}
+
+// ─── 分页 ───
+function renderPagination() {
+  var totalPages = Math.ceil(totalItems / PAGE_SIZE);
+  if (totalPages <= 1) { $("pagination").innerHTML = ""; return; }
+  var html = '<button class="page-btn" onclick="goToPage(' + (currentPage - 1) + ')"' + (currentPage <= 0 ? ' disabled' : '') + '>‹ 上一页</button>';
+  for (var i = 0; i < totalPages; i++) {
+    if (i === 0 || i === totalPages - 1 || Math.abs(i - currentPage) <= 1) {
+      html += '<button class="page-btn' + (i === currentPage ? ' active' : '') + '" onclick="goToPage(' + i + ')">' + (i + 1) + '</button>';
+    } else if (html.slice(-5) !== '...">') {
+      html += '<span style="color:#aeaeb2;font-size:12px;">...</span>';
+    }
+  }
+  html += '<button class="page-btn" onclick="goToPage(' + (currentPage + 1) + ')"' + (currentPage >= totalPages - 1 ? ' disabled' : '') + '>下一页 ›</button>';
+  $("pagination").innerHTML = html;
+}
+
+function goToPage(page) {
+  currentPage = page;
+  refresh();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function toast(msg) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 3000);
+}
+
+function esc(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+// 初始化
+refresh();
+</script>
+</body>
+</html>

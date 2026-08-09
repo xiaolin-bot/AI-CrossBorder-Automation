@@ -1,0 +1,20 @@
+{
+  "title": "测试商品 - 无线蓝牙耳机 ANC主动降噪 高音质",
+  "price": "¥35-¥68",
+  "url": "https://detail.1688.com/offer/test_example.html",
+  "sales": "1289",
+  "supplier": "深圳测试科技有限公司",
+  "supplier_rating": 4.5,
+  "image_url": "https://example.com/test_product.jpg",
+  "description": "蓝牙5.3芯片，ANC主动降噪，IPX5防水，续航30小时，Type-C快充",
+  "specs": {
+    "bluetooth": "5.3",
+    "battery": "300mAh",
+    "charging": "Type-C",
+    "waterproof": "IPX5",
+    "weight_g": 45,
+    "color_options": ["黑色", "白色", "蓝色"]
+  },
+  "moq": 10,
+  "packaging": "彩盒包装"
+}

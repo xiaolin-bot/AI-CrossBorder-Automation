@@ -1,0 +1,115 @@
+{
+  "version": "1.0",
+  "title": "Foldable Aluminum MagSafe Phone Stand \u2013 Wireless Charging Desk Mount",
+  "total_duration_seconds": 30,
+  "voice_performance": {
+    "performance_intent": "Conversational product demo, warm but energetic",
+    "pacing_profile": "conversational",
+    "energy_curve": "Build from calm hook to confident CTA",
+    "pause_policy": "Natural pauses at section boundaries",
+    "sample_section_id": "hook"
+  },
+  "sections": [
+    {
+      "id": "hook",
+      "label": "Hook",
+      "text": "Tired of cables cluttering your desk?",
+      "start_seconds": 0,
+      "end_seconds": 4,
+      "delivery_cues": {
+        "pace": "conversational",
+        "energy": "warm",
+        "delivery_note": "Read naturally, like recommending to a friend"
+      },
+      "enhancement_cues": [
+        {
+          "type": "overlay",
+          "description": "Product shot on desk",
+          "timestamp_seconds": 0
+        }
+      ]
+    },
+    {
+      "id": "problem",
+      "label": "Problem",
+      "text": "Most phone stands either charge or hold your phone. Not both.",
+      "start_seconds": 4,
+      "end_seconds": 9,
+      "delivery_cues": {
+        "pace": "conversational",
+        "energy": "warm",
+        "delivery_note": "Read naturally, like recommending to a friend"
+      },
+      "enhancement_cues": [
+        {
+          "type": "overlay",
+          "description": "Charging animation",
+          "timestamp_seconds": 4
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "label": "Solution",
+      "text": "This foldable aluminum stand does both. Built-in wireless charger, strong magnetic hold, and it folds flat for travel.",
+      "start_seconds": 9,
+      "end_seconds": 18,
+      "delivery_cues": {
+        "pace": "conversational",
+        "energy": "warm",
+        "delivery_note": "Read naturally, like recommending to a friend"
+      },
+      "enhancement_cues": [
+        {
+          "type": "overlay",
+          "description": "Foldable demo",
+          "timestamp_seconds": 9
+        }
+      ]
+    },
+    {
+      "id": "feature1",
+      "label": "Feature",
+      "text": "Aircraft-grade aluminum with anti-slip base. Stays planted on your desk.",
+      "start_seconds": 18,
+      "end_seconds": 23,
+      "delivery_cues": {
+        "pace": "conversational",
+        "energy": "warm",
+        "delivery_note": "Read naturally, like recommending to a friend"
+      },
+      "enhancement_cues": [
+        {
+          "type": "overlay",
+          "description": "Comparison messy vs clean desk",
+          "timestamp_seconds": 18
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "label": "CTA",
+      "text": "The only stand you need. Get yours at the link in bio.",
+      "start_seconds": 23,
+      "end_seconds": 30,
+      "delivery_cues": {
+        "pace": "conversational",
+        "energy": "warm",
+        "delivery_note": "Read naturally, like recommending to a friend"
+      },
+      "enhancement_cues": [
+        {
+          "type": "overlay",
+          "description": "Product showcase",
+          "timestamp_seconds": 23
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "product_url": "https://gg23ih-ny.myshopify.com/products/foldable-aluminum-magsafe-phone-stand",
+    "platform": "tiktok",
+    "aspect_ratio": "9:16",
+    "style": "product_demo"
+  }
+}

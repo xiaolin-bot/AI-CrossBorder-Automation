@@ -1,0 +1,115 @@
+{
+  "version": "1.0",
+  "title": "Aluminum MagSafe Phone Stand \u2013 Adjustable Desktop Mount",
+  "total_duration_seconds": 25,
+  "voice_performance": {
+    "performance_intent": "Conversational product demo, warm but energetic",
+    "pacing_profile": "conversational",
+    "energy_curve": "Build from calm hook to confident CTA",
+    "pause_policy": "Natural pauses at section boundaries",
+    "sample_section_id": "hook"
+  },
+  "sections": [
+    {
+      "id": "hook",
+      "label": "Hook",
+      "text": "Your phone deserves a better home than leaning against a coffee mug.",
+      "start_seconds": 0,
+      "end_seconds": 5,
+      "delivery_cues": {
+        "pace": "conversational",
+        "energy": "warm",
+        "delivery_note": "Read naturally, like recommending to a friend"
+      },
+      "enhancement_cues": [
+        {
+          "type": "overlay",
+          "description": "Phone on stand",
+          "timestamp_seconds": 0
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "label": "Solution",
+      "text": "Solid aluminum, strong magnet, perfect angle every time.",
+      "start_seconds": 5,
+      "end_seconds": 11,
+      "delivery_cues": {
+        "pace": "conversational",
+        "energy": "warm",
+        "delivery_note": "Read naturally, like recommending to a friend"
+      },
+      "enhancement_cues": [
+        {
+          "type": "overlay",
+          "description": "Magnetic snap close-up",
+          "timestamp_seconds": 5
+        }
+      ]
+    },
+    {
+      "id": "feature1",
+      "label": "Feature",
+      "text": "N52-grade magnet holds your phone through taps and bumps.",
+      "start_seconds": 11,
+      "end_seconds": 16,
+      "delivery_cues": {
+        "pace": "conversational",
+        "energy": "warm",
+        "delivery_note": "Read naturally, like recommending to a friend"
+      },
+      "enhancement_cues": [
+        {
+          "type": "overlay",
+          "description": "Angle adjustment demo",
+          "timestamp_seconds": 11
+        }
+      ]
+    },
+    {
+      "id": "feature2",
+      "label": "Feature",
+      "text": "Adjustable angle for calls, recipes, or binge-watching.",
+      "start_seconds": 16,
+      "end_seconds": 21,
+      "delivery_cues": {
+        "pace": "conversational",
+        "energy": "warm",
+        "delivery_note": "Read naturally, like recommending to a friend"
+      },
+      "enhancement_cues": [
+        {
+          "type": "overlay",
+          "description": "Desk setup scene",
+          "timestamp_seconds": 16
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "label": "CTA",
+      "text": "Twenty-five bucks. Best desk upgrade you will make this year.",
+      "start_seconds": 21,
+      "end_seconds": 25,
+      "delivery_cues": {
+        "pace": "conversational",
+        "energy": "warm",
+        "delivery_note": "Read naturally, like recommending to a friend"
+      },
+      "enhancement_cues": [
+        {
+          "type": "overlay",
+          "description": "Product showcase",
+          "timestamp_seconds": 21
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "product_url": "https://gg23ih-ny.myshopify.com/products/aluminum-magsafe-desk-stand",
+    "platform": "tiktok",
+    "aspect_ratio": "9:16",
+    "style": "product_demo"
+  }
+}

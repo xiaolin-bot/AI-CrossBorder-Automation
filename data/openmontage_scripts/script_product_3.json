@@ -1,0 +1,134 @@
+{
+  "version": "1.0",
+  "title": "Adjustable Aluminum Phone Stand for Content Creators",
+  "total_duration_seconds": 30,
+  "voice_performance": {
+    "performance_intent": "Conversational product demo, warm but energetic",
+    "pacing_profile": "conversational",
+    "energy_curve": "Build from calm hook to confident CTA",
+    "pause_policy": "Natural pauses at section boundaries",
+    "sample_section_id": "hook"
+  },
+  "sections": [
+    {
+      "id": "hook",
+      "label": "Hook",
+      "text": "Stop holding your phone while filming.",
+      "start_seconds": 0,
+      "end_seconds": 3,
+      "delivery_cues": {
+        "pace": "conversational",
+        "energy": "warm",
+        "delivery_note": "Read naturally, like recommending to a friend"
+      },
+      "enhancement_cues": [
+        {
+          "type": "overlay",
+          "description": "Overhead filming setup",
+          "timestamp_seconds": 0
+        }
+      ]
+    },
+    {
+      "id": "problem",
+      "label": "Problem",
+      "text": "Overhead shots are a pain without the right gear.",
+      "start_seconds": 3,
+      "end_seconds": 7,
+      "delivery_cues": {
+        "pace": "conversational",
+        "energy": "warm",
+        "delivery_note": "Read naturally, like recommending to a friend"
+      },
+      "enhancement_cues": [
+        {
+          "type": "overlay",
+          "description": "Product unboxing",
+          "timestamp_seconds": 3
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "label": "Solution",
+      "text": "This adjustable aluminum stand gives you the perfect top-down angle for product shots, cooking videos, and live streams.",
+      "start_seconds": 7,
+      "end_seconds": 16,
+      "delivery_cues": {
+        "pace": "conversational",
+        "energy": "warm",
+        "delivery_note": "Read naturally, like recommending to a friend"
+      },
+      "enhancement_cues": [
+        {
+          "type": "overlay",
+          "description": "Height adjustment",
+          "timestamp_seconds": 7
+        }
+      ]
+    },
+    {
+      "id": "feature1",
+      "label": "Feature",
+      "text": "Sturdy aluminum with weighted base. Your phone stays put.",
+      "start_seconds": 16,
+      "end_seconds": 21,
+      "delivery_cues": {
+        "pace": "conversational",
+        "energy": "warm",
+        "delivery_note": "Read naturally, like recommending to a friend"
+      },
+      "enhancement_cues": [
+        {
+          "type": "overlay",
+          "description": "Final shot comparison",
+          "timestamp_seconds": 16
+        }
+      ]
+    },
+    {
+      "id": "feature2",
+      "label": "Feature",
+      "text": "Snap on and off in one second. No clamps needed.",
+      "start_seconds": 21,
+      "end_seconds": 26,
+      "delivery_cues": {
+        "pace": "conversational",
+        "energy": "warm",
+        "delivery_note": "Read naturally, like recommending to a friend"
+      },
+      "enhancement_cues": [
+        {
+          "type": "overlay",
+          "description": "Product showcase",
+          "timestamp_seconds": 21
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "label": "CTA",
+      "text": "Forty bucks. Your videos will never look the same.",
+      "start_seconds": 26,
+      "end_seconds": 30,
+      "delivery_cues": {
+        "pace": "conversational",
+        "energy": "warm",
+        "delivery_note": "Read naturally, like recommending to a friend"
+      },
+      "enhancement_cues": [
+        {
+          "type": "overlay",
+          "description": "Product showcase",
+          "timestamp_seconds": 26
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "product_url": "https://gg23ih-ny.myshopify.com/products/overhead-filming-phone-stand",
+    "platform": "tiktok",
+    "aspect_ratio": "9:16",
+    "style": "product_demo"
+  }
+}

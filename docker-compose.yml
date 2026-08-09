@@ -1,0 +1,76 @@
+version: "3.8"
+
+services:
+  # ============================================================
+  # PostgreSQL - 主数据库（用于 n8n + 应用数据）
+  # ============================================================
+  postgres:
+    image: postgres:15
+    container_name: crossborder-postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: crossborder
+      POSTGRES_PASSWORD: crossborder_secret
+      POSTGRES_DB: crossborder_platform
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crossborder"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============================================================
+  # Redis - 缓存 + 队列（用于 n8n Queue 模式 + 任务队列）
+  # ============================================================
+  redis:
+    image: redis:7-alpine
+    container_name: crossborder-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============================================================
+  # n8n - 工作流自动化引擎
+  # ============================================================
+  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    container_name: crossborder-n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - DB_TYPE=postgresdb
+      - DB_POSTGRESDB_HOST=postgres
+      - DB_POSTGRESDB_PORT=5432
+      - DB_POSTGRESDB_DATABASE=n8n
+      - DB_POSTGRESDB_USER=crossborder
+      - DB_POSTGRESDB_PASSWORD=crossborder_secret
+      - N8N_ENCRYPTION_KEY=change-me-to-a-random-string
+      - EXECUTIONS_DATA_PRUNE=true
+      - EXECUTIONS_DATA_MAX_AGE=168
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n/backup:/backup
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  redis_data:
+  n8n_data:

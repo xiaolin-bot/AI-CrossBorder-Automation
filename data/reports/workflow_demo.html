@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>跨境自动化工作流 | Cross-Border Automation Pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg-primary: #f5f5f7;
+  --bg-dark: #1d1d1f;
+  --bg-card: #ffffff;
+  --bg-card-dark: #2d2d2f;
+  --text-primary: #1d1d1f;
+  --text-secondary: #86868b;
+  --text-tertiary: #aeaeb2;
+  --text-on-dark: #ffffff;
+  --text-on-dark-secondary: #aeaeb2;
+  --accent-blue: #0071e3;
+  --accent-purple: #5856d6;
+  --accent-green: #34c759;
+  --accent-yellow: #ff9f0a;
+  --accent-red: #ff3b30;
+  --gradient-primary: linear-gradient(135deg, #0071e3 0%, #5856d6 100%);
+  --gradient-hero: linear-gradient(135deg, #0071e3 0%, #5ac8fa 50%, #34c759 100%);
+  --border-light: #e5e5ea;
+  --border-radius-sm: 8px;
+  --border-radius: 12px;
+  --border-radius-lg: 20px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.04);
+  --shadow: 0 2px 12px rgba(0,0,0,0.06);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,0.08);
+  --shadow-glow: 0 4px 24px rgba(0,113,227,0.2);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', -apple-system, 'PingFang SC', 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* ─── NAV ─── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(29,29,31,0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  padding: 0 24px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+nav .logo { font-size: 14px; font-weight: 600; color: #fff; letter-spacing: -0.01em; }
+nav .logo span { color: var(--accent-blue); }
+nav .tagline { font-size: 12px; color: var(--text-on-dark-secondary); font-weight: 400; display: none; }
+@media (min-width: 768px) { nav .tagline { display: inline; } }
+
+/* ─── HERO ─── */
+.hero {
+  min-height: 100vh;
+  background: var(--bg-dark);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 120px 24px 80px;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -50%; left: -50%; width: 200%; height: 200%;
+  background: radial-gradient(ellipse at 30% 40%, rgba(0,113,227,0.12) 0%, transparent 50%),
+              radial-gradient(ellipse at 70% 60%, rgba(88,86,214,0.08) 0%, transparent 50%);
+  animation: heroGlow 8s ease-in-out infinite alternate;
+}
+@keyframes heroGlow {
+  0% { transform: translate(0,0) scale(1); }
+  100% { transform: translate(-2%,-2%) scale(1.05); }
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
+  padding: 6px 16px; border-radius: 100px;
+  font-size: 12px; color: var(--text-on-dark-secondary); margin-bottom: 28px;
+  letter-spacing: 0.02em; position: relative; z-index: 1;
+}
+.hero-badge i { color: var(--accent-green); font-size: 10px; }
+.hero h1 {
+  font-size: clamp(36px, 7vw, 76px);
+  font-weight: 800; letter-spacing: -0.03em; line-height: 1.08;
+  background: linear-gradient(135deg, #fff 0%, #5ac8fa 50%, #34c759 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  position: relative; z-index: 1;
+  max-width: 860px;
+}
+.hero .subtitle {
+  font-size: clamp(16px, 2vw, 22px);
+  color: var(--text-on-dark-secondary);
+  margin-top: 20px;
+  max-width: 640px;
+  font-weight: 400;
+  line-height: 1.6;
+  position: relative; z-index: 1;
+}
+.hero-stats-row {
+  display: flex; gap: 40px;
+  margin-top: 48px;
+  position: relative; z-index: 1;
+  flex-wrap: wrap; justify-content: center;
+}
+.hero-stat {
+  text-align: center;
+}
+.hero-stat .num {
+  font-size: 32px; font-weight: 700; color: #fff;
+  letter-spacing: -0.02em;
+}
+.hero-stat .label {
+  font-size: 13px; color: var(--text-on-dark-secondary);
+  margin-top: 2px;
+}
+.hero-stat .num .accent { color: var(--accent-blue); }
+.hero-stat .num .green { color: var(--accent-green); }
+.hero-scroll {
+  position: absolute; bottom: 32px;
+  color: var(--text-on-dark-secondary);
+  font-size: 12px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  animation: bounceDown 2s ease-in-out infinite;
+  z-index: 1;
+}
+@keyframes bounceDown {
+  0%, 100% { transform: translateY(0); opacity: 0.6; }
+  50% { transform: translateY(6px); opacity: 1; }
+}
+
+/* ─── SECTIONS ─── */
+.section { padding: 96px 24px; }
+.section-dark { background: var(--bg-dark); }
+.section-light { background: var(--bg-primary); }
+.section-white { background: var(--bg-card); }
+.section-inner { max-width: 1120px; margin: 0 auto; }
+
+.section-label {
+  font-size: 13px; font-weight: 600; color: var(--accent-blue);
+  text-transform: uppercase; letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+.section-label.light { color: #5ac8fa; }
+.section-title {
+  font-size: clamp(28px, 4vw, 48px);
+  font-weight: 700; letter-spacing: -0.025em;
+  line-height: 1.15;
+  margin-bottom: 16px;
+}
+.section-title.light { color: #fff; }
+.section-title.dark { color: var(--text-primary); }
+.section-desc {
+  font-size: 18px; color: var(--text-secondary);
+  max-width: 640px; margin-bottom: 56px;
+  line-height: 1.6;
+}
+.section-desc.light { color: var(--text-on-dark-secondary); }
+
+/* ─── STATS BANNER ─── */
+.stats-banner {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--border-light);
+  border-radius: var(--border-radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.stat-card {
+  background: var(--bg-card);
+  padding: 40px 24px;
+  text-align: center;
+  transition: background 0.3s;
+}
+.stat-card:hover { background: #fafafa; }
+.stat-card .stat-icon {
+  font-size: 24px; color: var(--accent-blue);
+  margin-bottom: 12px;
+}
+.stat-card .stat-number {
+  font-size: 42px; font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  line-height: 1;
+}
+.stat-card .stat-number .suffix { font-size: 18px; font-weight: 600; color: var(--text-secondary); margin-left: 2px; }
+.stat-card .stat-label {
+  font-size: 14px; color: var(--text-secondary);
+  margin-top: 6px;
+  font-weight: 500;
+}
+.stat-card .stat-detail {
+  font-size: 12px; color: var(--text-tertiary);
+  margin-top: 4px;
+}
+.stat-card:nth-child(1) .stat-icon { color: var(--accent-blue); }
+.stat-card:nth-child(1) .stat-number { color: var(--accent-blue); }
+.stat-card:nth-child(2) .stat-icon { color: var(--accent-purple); }
+.stat-card:nth-child(2) .stat-number { color: var(--accent-purple); }
+.stat-card:nth-child(3) .stat-icon { color: var(--accent-yellow); }
+.stat-card:nth-child(3) .stat-number { color: var(--accent-yellow); }
+.stat-card:nth-child(4) .stat-icon { color: var(--accent-green); }
+.stat-card:nth-child(4) .stat-number { color: var(--accent-green); }
+
+/* ─── PIPELINE / WORKFLOW ─── */
+.pipeline {
+  position: relative;
+}
+.pipeline::before {
+  content: '';
+  position: absolute;
+  left: 40px; top: 0; bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--accent-blue), var(--accent-purple), var(--accent-green));
+  opacity: 0.3;
+}
+@media (min-width: 768px) {
+  .pipeline::before { left: 80px; }
+}
+.pipeline-step {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 40px;
+  position: relative;
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.pipeline-step.visible { opacity: 1; transform: translateY(0); }
+.pipeline-step:last-child { margin-bottom: 0; }
+.pipeline-step-left {
+  flex-shrink: 0;
+  width: 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+@media (max-width: 767px) {
+  .pipeline-step-left { width: 60px; }
+}
+.step-number {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 16px; color: #fff;
+  background: var(--gradient-primary);
+  box-shadow: var(--shadow-glow);
+  position: relative; z-index: 2;
+  transition: transform 0.3s;
+}
+@media (max-width: 767px) {
+  .step-number { width: 40px; height: 40px; font-size: 14px; }
+}
+.pipeline-step:hover .step-number { transform: scale(1.08); }
+.step-line {
+  width: 2px;
+  flex: 1;
+  background: linear-gradient(to bottom, var(--accent-blue), var(--accent-purple));
+  opacity: 0.2;
+  margin-top: 4px;
+}
+.pipeline-step-right {
+  flex: 1;
+  background: var(--bg-card);
+  border-radius: var(--border-radius);
+  padding: 28px 32px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border-light);
+  transition: box-shadow 0.3s, transform 0.3s;
+}
+.pipeline-step:hover .pipeline-step-right {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+}
+.step-header {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.step-header i {
+  font-size: 20px; width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, rgba(0,113,227,0.08), rgba(88,86,214,0.08));
+  border-radius: 8px;
+  color: var(--accent-blue);
+}
+.step-header h3 {
+  font-size: 18px; font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.step-header .step-tag {
+  font-size: 11px; font-weight: 600;
+  padding: 3px 10px; border-radius: 100px;
+  background: rgba(0,113,227,0.08);
+  color: var(--accent-blue);
+  text-transform: uppercase; letter-spacing: 0.04em;
+}
+.step-desc {
+  font-size: 15px; color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+.step-example {
+  background: #f8f8fa;
+  border-radius: var(--border-radius-sm);
+  padding: 14px 18px;
+  font-size: 13px;
+  color: var(--text-primary);
+  border-left: 3px solid var(--accent-blue);
+  line-height: 1.5;
+}
+.step-example strong { font-weight: 600; }
+.step-example i { color: var(--text-secondary); font-size: 12px; }
+
+/* Step-specific icon colors */
+.pipeline-step:nth-child(1) .step-header i { background: rgba(0,113,227,0.1); color: #0071e3; }
+.pipeline-step:nth-child(1) .step-tag { background: rgba(0,113,227,0.08); color: #0071e3; }
+.pipeline-step:nth-child(2) .step-header i { background: rgba(88,86,214,0.1); color: #5856d6; }
+.pipeline-step:nth-child(2) .step-tag { background: rgba(88,86,214,0.08); color: #5856d6; }
+.pipeline-step:nth-child(2) .step-number { background: linear-gradient(135deg, #5856d6, #af52de); }
+.pipeline-step:nth-child(2) .step-line { background: linear-gradient(to bottom, #5856d6, #af52de); }
+.pipeline-step:nth-child(3) .step-header i { background: rgba(175,82,222,0.1); color: #af52de; }
+.pipeline-step:nth-child(3) .step-tag { background: rgba(175,82,222,0.08); color: #af52de; }
+.pipeline-step:nth-child(3) .step-number { background: linear-gradient(135deg, #af52de, #ff9500); }
+.pipeline-step:nth-child(3) .step-line { background: linear-gradient(to bottom, #af52de, #ff9500); }
+.pipeline-step:nth-child(4) .step-header i { background: rgba(255,159,10,0.1); color: #ff9f0a; }
+.pipeline-step:nth-child(4) .step-tag { background: rgba(255,159,10,0.08); color: #ff9f0a; }
+.pipeline-step:nth-child(4) .step-number { background: linear-gradient(135deg, #ff9f0a, #ff3b30); }
+.pipeline-step:nth-child(4) .step-line { background: linear-gradient(to bottom, #ff9f0a, #ff3b30); }
+.pipeline-step:nth-child(5) .step-header i { background: rgba(52,199,89,0.1); color: #34c759; }
+.pipeline-step:nth-child(5) .step-tag { background: rgba(52,199,89,0.08); color: #34c759; }
+.pipeline-step:nth-child(5) .step-number { background: linear-gradient(135deg, #34c759, #30d158); }
+.pipeline-step:nth-child(5) .step-line { background: linear-gradient(to bottom, #34c759, #30d158); }
+.pipeline-step:nth-child(6) .step-header i { background: rgba(0,113,227,0.1); color: #0071e3; }
+.pipeline-step:nth-child(6) .step-tag { background: rgba(0,113,227,0.08); color: #0071e3; }
+.pipeline-step:nth-child(6) .step-number { background: linear-gradient(135deg, #0071e3, #34c759); }
+.pipeline-step:nth-child(6) .step-line { display: none; }
+
+/* ─── COST DEEP DIVE ─── */
+.cost-showcase {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  margin-top: 40px;
+}
+@media (max-width: 900px) {
+  .cost-showcase { grid-template-columns: 1fr; }
+}
+.cost-product-card {
+  background: var(--bg-card);
+  border-radius: var(--border-radius);
+  padding: 32px;
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow);
+}
+.cost-product-card .product-name {
+  font-size: 16px; font-weight: 600; margin-bottom: 4px;
+}
+.cost-product-card .product-meta {
+  font-size: 13px; color: var(--text-secondary); margin-bottom: 20px;
+}
+.cost-breakdown {
+  display: flex; flex-direction: column; gap: 6px;
+  margin-bottom: 20px;
+}
+.cost-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 6px 0; font-size: 14px;
+  border-bottom: 1px solid var(--border-light);
+}
+.cost-row:last-child { border-bottom: none; }
+.cost-row .cost-label { color: var(--text-secondary); }
+.cost-row .cost-label i { width: 18px; margin-right: 6px; color: var(--text-tertiary); }
+.cost-row .cost-value { font-weight: 500; }
+.cost-row.total .cost-label { font-weight: 600; color: var(--text-primary); }
+.cost-row.total .cost-value { font-weight: 700; color: var(--accent-blue); font-size: 16px; }
+.cost-row.profit .cost-value { color: var(--accent-green); font-weight: 700; }
+.cost-row.profit { border-top: 2px solid var(--border-light); margin-top: 4px; padding-top: 10px; }
+
+.cost-summary {
+  display: flex; gap: 16px; flex-wrap: wrap;
+  padding: 16px 20px;
+  background: linear-gradient(135deg, rgba(52,199,89,0.06), rgba(0,113,227,0.06));
+  border-radius: var(--border-radius-sm);
+  border: 1px solid rgba(52,199,89,0.12);
+}
+.cost-summary-item { flex: 1; min-width: 100px; }
+.cost-summary-item .label { font-size: 11px; text-transform: uppercase; color: var(--text-secondary); letter-spacing: 0.04em; }
+.cost-summary-item .value { font-size: 20px; font-weight: 700; color: var(--text-primary); margin-top: 2px; }
+.cost-summary-item .value.green { color: var(--accent-green); }
+.cost-summary-item .value.blue { color: var(--accent-blue); }
+
+/* ─── ARCHITECTURE DIAGRAM ─── */
+.arch-container {
+  padding: 20px 0;
+}
+.arch-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+}
+.arch-node {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--border-radius);
+  padding: 20px 24px;
+  text-align: center;
+  min-width: 120px;
+  flex: 1;
+  max-width: 160px;
+  transition: transform 0.3s, box-shadow 0.3s;
+  position: relative;
+}
+.arch-node:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+.arch-node .arch-icon {
+  font-size: 26px; margin-bottom: 8px;
+}
+.arch-node .arch-name {
+  font-size: 13px; font-weight: 600;
+  margin-bottom: 2px;
+}
+.arch-node .arch-tech {
+  font-size: 11px; color: var(--text-secondary);
+}
+.arch-arrow {
+  flex-shrink: 0;
+  padding: 0 4px;
+  color: var(--text-tertiary);
+  font-size: 16px;
+}
+@media (max-width: 900px) {
+  .arch-arrow { display: none; }
+  .arch-arrow-down { display: block; }
+  .arch-node { max-width: 160px; flex: 0 0 160px; }
+}
+
+.arch-mobile-flow {
+  display: none;
+}
+@media (max-width: 900px) {
+  .arch-flow { display: none; }
+  .arch-mobile-flow { display: flex; flex-direction: column; align-items: center; gap: 0; }
+  .arch-mobile-flow .arch-node { max-width: 220px; width: 100%; margin: 8px 0; }
+  .arch-mobile-flow .arch-arrow-down {
+    font-size: 14px; color: var(--text-tertiary);
+    padding: 0; margin: 0;
+  }
+}
+
+/* color-coded arch nodes */
+.arch-node:nth-child(1) .arch-icon { color: #ff6b35; }
+.arch-node:nth-child(3) .arch-icon { color: #0071e3; }
+.arch-node:nth-child(5) .arch-icon { color: var(--accent-purple); }
+.arch-node:nth-child(7) .arch-icon { color: var(--accent-yellow); }
+.arch-node:nth-child(9) .arch-icon { color: var(--accent-green); }
+.arch-node:nth-child(11) .arch-icon { color: #ff3b30; }
+
+/* ─── TECH STACK ─── */
+.tech-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+  margin-top: 40px;
+}
+.tech-item {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: var(--border-radius-sm);
+  padding: 18px 16px;
+  text-align: center;
+  transition: background 0.3s, transform 0.3s;
+}
+.tech-item:hover {
+  background: rgba(255,255,255,0.08);
+  transform: translateY(-2px);
+}
+.tech-item .tech-icon { font-size: 22px; margin-bottom: 6px; }
+.tech-item .tech-name { font-size: 13px; color: #fff; font-weight: 500; }
+.tech-item .tech-desc { font-size: 11px; color: var(--text-on-dark-secondary); margin-top: 2px; }
+
+/* ─── FOOTER ─── */
+footer {
+  background: var(--bg-dark);
+  border-top: 1px solid rgba(255,255,255,0.06);
+  padding: 48px 24px;
+  text-align: center;
+}
+footer .footer-logo { font-size: 14px; font-weight: 600; color: #fff; margin-bottom: 8px; }
+footer .footer-logo span { color: var(--accent-blue); }
+footer .footer-text { font-size: 13px; color: var(--text-on-dark-secondary); line-height: 1.6; max-width: 500px; margin: 0 auto; }
+
+/* ─── SCROLL ANIMATIONS ─── */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+.reveal-delay-5 { transition-delay: 0.5s; }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 767px) {
+  .section { padding: 64px 16px; }
+  .hero { padding: 100px 16px 60px; }
+  .hero-stats-row { gap: 24px; }
+  .hero-stat .num { font-size: 24px; }
+  .pipeline-step { gap: 16px; }
+  .pipeline-step-right { padding: 20px; }
+  .stats-banner { grid-template-columns: repeat(2, 1fr); }
+  .stat-card { padding: 28px 16px; }
+  .stat-card .stat-number { font-size: 32px; }
+  .cost-product-card { padding: 20px; }
+}
+
+@media (max-width: 480px) {
+  .stats-banner { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav>
+  <div class="logo">CB<span>•</span>Auto</div>
+  <div class="tagline"><i class="fa-regular fa-circle-check" style="color:#34c759;margin-right:4px;"></i> 1688 → Shopify · 全自动化</div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section class="hero" id="hero">
+  <div class="hero-badge">
+    <i class="fa-solid fa-circle"></i> 系统已上线 · Production Ready
+  </div>
+  <h1>从 1688 到 Shopify<br>全自动选品与上架</h1>
+  <p class="subtitle">
+    AI 驱动的跨境电商自动化工作流 — 自动扫描 1688 爆款，DeepSeek 智能评分与内容生成，<br>
+    一键发布至 Shopify 店铺。告别手动选品，效率提升 100 倍。
+  </p>
+  <div class="hero-stats-row">
+    <div class="hero-stat">
+      <div class="num"><span class="counter" data-target="99">0</span><span class="green">+</span></div>
+      <div class="label">产品已扫描</div>
+    </div>
+    <div class="hero-stat">
+      <div class="num"><span class="counter" data-target="39">0</span><span class="accent">+</span></div>
+      <div class="label">AI 评分完成</div>
+    </div>
+    <div class="hero-stat">
+      <div class="num"><span class="counter" data-target="40">0</span></div>
+      <div class="label">待人工审核</div>
+    </div>
+    <div class="hero-stat">
+      <div class="num">≥<span class="counter" data-target="33">0</span>%</div>
+      <div class="label">净利润率保障</div>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <i class="fa-solid fa-chevron-down"></i>
+  </div>
+</section>
+
+<!-- ===== STATS BANNER ===== -->
+<section class="section section-light" id="stats">
+  <div class="section-inner">
+    <div class="stats-banner reveal">
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fa-solid fa-magnifying-glass-dollar"></i></div>
+        <div class="stat-number"><span class="counter" data-target="99">0</span><span class="suffix">个</span></div>
+        <div class="stat-label">产品已扫描</div>
+        <div class="stat-detail">覆盖 4 大类目 × 30 个 1688 链接</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fa-solid fa-brain"></i></div>
+        <div class="stat-number"><span class="counter" data-target="39">0</span><span class="suffix">个</span></div>
+        <div class="stat-label">AI 已评分</div>
+        <div class="stat-detail">DeepSeek 多维度打分（0-100）</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fa-solid fa-clock"></i></div>
+        <div class="stat-number"><span class="counter" data-target="40">0</span><span class="suffix">个</span></div>
+        <div class="stat-label">待人工审核</div>
+        <div class="stat-detail">本地 Dashboard · port 8088</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fa-solid fa-percent"></i></div>
+        <div class="stat-number">≥<span class="counter" data-target="33">0</span><span class="suffix">%</span></div>
+        <div class="stat-label">净利润率保障</div>
+        <div class="stat-detail">保守定价策略确保盈利</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== WORKFLOW PIPELINE ===== -->
+<section class="section section-white" id="workflow">
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="section-label">工作流 · Workflow</div>
+      <h2 class="section-title dark">全自动化选品流水线</h2>
+      <p class="section-desc">从 1688 数据抓取到 Shopify 发布，六步完成。每一步都由 AI 驱动，人工仅需最后确认。</p>
+    </div>
+
+    <div class="pipeline">
+
+      <!-- STEP 1 -->
+      <div class="pipeline-step reveal">
+        <div class="pipeline-step-left">
+          <div class="step-number">01</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="pipeline-step-right">
+          <div class="step-header">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <h3>1688 智能选品 · Smart Sourcing</h3>
+            <span class="step-tag">Data</span>
+          </div>
+          <p class="step-desc">
+            <code>search1688api</code> 自动扫描 4 大类目，每类目抓取 30 个产品，获取实时价格、主图、销量、供应商数据。
+            系统自动解析 1688 详情页，提取规格、SKU、库存等结构化信息。
+          </p>
+          <div class="step-example">
+            <i class="fa-regular fa-file-lines"></i> <strong>实际例子：</strong> LDINIO 开放式蓝牙耳机 — 搜索「不入耳真无线耳机」捕获价格 ¥62.8（≈$8.79），
+            主图 5 张，供应商月销 3000+，评分 4.8 ★
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="pipeline-step reveal reveal-delay-1">
+        <div class="pipeline-step-left">
+          <div class="step-number">02</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="pipeline-step-right">
+          <div class="step-header">
+            <i class="fa-solid fa-chart-line"></i>
+            <h3>AI 评分引擎 · Scoring Engine</h3>
+            <span class="step-tag">DeepSeek</span>
+          </div>
+          <p class="step-desc">
+            DeepSeek LLM 对每个产品进行多维度评分（0-100），综合评估：
+            爆款潜力（30%）、竞争强度（25%）、利润率空间（25%）、品牌适配度（20%）。
+            评分 ≥ 70 分自动进入下一阶段。
+          </p>
+          <div class="step-example">
+            <i class="fa-regular fa-file-lines"></i> <strong>实际例子：</strong> 复古头戴式蓝牙耳机 — 爆款潜力 82/100，竞争 45/100（蓝海），
+            利润率 78/100 → <strong>综合评分 74</strong> ✅ 通过
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="pipeline-step reveal reveal-delay-2">
+        <div class="pipeline-step-left">
+          <div class="step-number">03</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="pipeline-step-right">
+          <div class="step-header">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <h3>AI 内容创作 · Content Generation</h3>
+            <span class="step-tag">DeepSeek</span>
+          </div>
+          <p class="step-desc">
+            DeepSeek 根据 1688 中文描述，自动生成本土化英文内容：
+            产品标题（含 SEO 关键词）、5 条卖点 bullet points、
+            详情 HTML 描述、SEO 元描述、标签体系。保留原意，优化转化率。
+          </p>
+          <div class="step-example">
+            <i class="fa-regular fa-file-lines"></i> <strong>实际例子：</strong> 「新款数显长续航不入耳真无线耳机」→
+            <em>"New Digital Display Long Battery Life Open Ear Wireless Earbuds Sports Stereo Waterproof Bluetooth Headphones"</em>，
+            自动生成 5 条 Bullet Points + 3 段详情描述
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 4 -->
+      <div class="pipeline-step reveal reveal-delay-3">
+        <div class="pipeline-step-left">
+          <div class="step-number">04</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="pipeline-step-right">
+          <div class="step-header">
+            <i class="fa-solid fa-calculator"></i>
+            <h3>保守定价 · Conservative Pricing</h3>
+            <span class="step-tag">Profit</span>
+          </div>
+          <p class="step-desc">
+            ProfitCalculator 计算所有成本项，迭代搜索最优售价，确保净利润率 ≥ 30%。
+            所有产品统一采用保守定价策略 — 宁可少赚，不可亏损。
+          </p>
+          <div class="step-example">
+            <i class="fa-regular fa-file-lines"></i> <strong>成本分解（LDINIO 耳机）：</strong><br>
+            采购 $8.79 + 运费 $3.00 + 平台费 15% $4.61 + 支付手续费 3.5% $1.08 +
+            关税 5% $0.47 + 退货预备 5% $0.63 = <strong>总成本 $19.29</strong> →
+            建议售价 <strong>$30.74</strong> → 净利润 <strong>$11.45（37.3%）</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 5 -->
+      <div class="pipeline-step reveal reveal-delay-4">
+        <div class="pipeline-step-left">
+          <div class="step-number">05</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="pipeline-step-right">
+          <div class="step-header">
+            <i class="fa-solid fa-desktop"></i>
+            <h3>人工审核面板 · Review Dashboard</h3>
+            <span class="step-tag">Human</span>
+          </div>
+          <p class="step-desc">
+            本地 Web 服务器（<code>localhost:8088</code>）提供可视化审核面板。产品卡片展示：
+            主图、AI 评分、详细成本分解、净利润率标签。支持「通过 ✅ / 删除 ❌」操作。
+          </p>
+          <div class="step-example">
+            <i class="fa-regular fa-file-lines"></i> <strong>审核面板特点：</strong>
+            实时显示 40 个待审核产品 · 绿色徽章 ≥30% 净利率 · 红色徽章 低于阈值 ·
+            一键批量操作 · 审核记录持久化到 SQLite
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 6 -->
+      <div class="pipeline-step reveal reveal-delay-5">
+        <div class="pipeline-step-left">
+          <div class="step-number">06</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="pipeline-step-right">
+          <div class="step-header">
+            <i class="fa-solid fa-rocket"></i>
+            <h3>Shopify 一键发布 · Publishing</h3>
+            <span class="step-tag">Live</span>
+          </div>
+          <p class="step-desc">
+            审核通过后，系统通过 Shopify API 自动创建商品：上传 5-8 张主图，
+            写入已优化的标题和描述，设置定价与库存。产品从扫描到上线，
+            平均仅需 <strong>15 分钟</strong>。
+          </p>
+          <div class="step-example">
+            <i class="fa-regular fa-file-lines"></i> <strong>实际例子：</strong>
+            Swimming Puppy iPhone 手机壳 — 1688 采购价 ¥2.8（$0.39）→
+            Shopify 售价 <strong>$9.17</strong> · 预估净利率 <strong>34.2%</strong> ·
+            从扫描到发布 <strong>12 分钟</strong>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===== COST DEEP DIVE ===== -->
+<section class="section section-light" id="pricing">
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="section-label">定价策略 · Pricing</div>
+      <h2 class="section-title dark">保守定价 · 利润保障</h2>
+      <p class="section-desc">
+        每一款产品都经过完整的成本核算，确保 ≥30% 净利润率。
+        以下是两条扫描链路的真实数据。
+      </p>
+    </div>
+
+    <div class="cost-showcase reveal">
+      <!-- Product 1 -->
+      <div class="cost-product-card">
+        <div class="product-name"><i class="fa-solid fa-headphones" style="color:var(--accent-blue);margin-right:8px;"></i> LDINIO 开放式蓝牙耳机</div>
+        <div class="product-meta">1688 ¥62.8 · 月销 3000+ · ⭐ 评分 74</div>
+        <div class="cost-breakdown">
+          <div class="cost-row">
+            <span class="cost-label"><i class="fa-regular fa-circle"></i> 采购价 (Purchase)</span>
+            <span class="cost-value">$8.79</span>
+          </div>
+          <div class="cost-row">
+            <span class="cost-label"><i class="fa-regular fa-circle"></i> 运费 (Shipping)</span>
+            <span class="cost-value">$3.00</span>
+          </div>
+          <div class="cost-row">
+            <span class="cost-label"><i class="fa-regular fa-circle"></i> 平台费 15% (Platform Fee)</span>
+            <span class="cost-value">$4.61</span>
+          </div>
+          <div class="cost-row">
+            <span class="cost-label"><i class="fa-regular fa-circle"></i> 支付手续费 3.5% (Payment)</span>
+            <span class="cost-value">$1.08</span>
+          </div>
+          <div class="cost-row">
+            <span class="cost-label"><i class="fa-regular fa-circle"></i> 关税 5% (Tariff)</span>
+            <span class="cost-value">$0.47</span>
+          </div>
+          <div class="cost-row">
+            <span class="cost-label"><i class="fa-regular fa-circle"></i> 退货预备 5% (Returns Reserve)</span>
+            <span class="cost-value">$0.63</span>
+          </div>
+          <div class="cost-row total">
+            <span class="cost-label">总成本 (Total Cost)</span>
+            <span class="cost-value">$19.29</span>
+          </div>
+          <div class="cost-row profit">
+            <span class="cost-label">建议售价 (Selling Price)</span>
+            <span class="cost-value">$30.74</span>
+          </div>
+        </div>
+        <div class="cost-summary">
+          <div class="cost-summary-item">
+            <div class="label">净利润</div>
+            <div class="value green">$11.45</div>
+          </div>
+          <div class="cost-summary-item">
+            <div class="label">净利率</div>
+            <div class="value green">37.3%</div>
+          </div>
+          <div class="cost-summary-item">
+            <div class="label">售价倍率</div>
+            <div class="value blue">3.5×</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product 2 -->
+      <div class="cost-product-card">
+        <div class="product-name"><i class="fa-solid fa-mobile-screen-button" style="color:var(--accent-purple);margin-right:8px;"></i> Swimming Puppy iPhone 手机壳</div>
+        <div class="product-meta">1688 ¥2.8 · 跨境爆款 · ⭐ 评分 68</div>
+        <div class="cost-breakdown">
+          <div class="cost-row">
+            <span class="cost-label"><i class="fa-regular fa-circle"></i> 采购价 (Purchase)</span>
+            <span class="cost-value">$0.39</span>
+          </div>
+          <div class="cost-row">
+            <span class="cost-label"><i class="fa-regular fa-circle"></i> 运费 (Shipping)</span>
+            <span class="cost-value">$3.50</span>
+          </div>
+          <div class="cost-row">
+            <span class="cost-label"><i class="fa-regular fa-circle"></i> 平台费 15% (Platform Fee)</span>
+            <span class="cost-value">$1.38</span>
+          </div>
+          <div class="cost-row">
+            <span class="cost-label"><i class="fa-regular fa-circle"></i> 支付手续费 3.5% (Payment)</span>
+            <span class="cost-value">$0.32</span>
+          </div>
+          <div class="cost-row">
+            <span class="cost-label"><i class="fa-regular fa-circle"></i> 关税 5% (Tariff)</span>
+            <span class="cost-value">$0.14</span>
+          </div>
+          <div class="cost-row">
+            <span class="cost-label"><i class="fa-regular fa-circle"></i> 退货预备 5% (Returns Reserve)</span>
+            <span class="cost-value">$0.19</span>
+          </div>
+          <div class="cost-row total">
+            <span class="cost-label">总成本 (Total Cost)</span>
+            <span class="cost-value">$6.03</span>
+          </div>
+          <div class="cost-row profit">
+            <span class="cost-label">建议售价 (Selling Price)</span>
+            <span class="cost-value">$9.17</span>
+          </div>
+        </div>
+        <div class="cost-summary">
+          <div class="cost-summary-item">
+            <div class="label">净利润</div>
+            <div class="value green">$3.14</div>
+          </div>
+          <div class="cost-summary-item">
+            <div class="label">净利率</div>
+            <div class="value green">34.2%</div>
+          </div>
+          <div class="cost-summary-item">
+            <div class="label">售价倍率</div>
+            <div class="value blue">23.5×</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ARCHITECTURE ===== -->
+<section class="section section-white" id="architecture">
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="section-label">架构 · Architecture</div>
+      <h2 class="section-title dark">数据流与系统架构</h2>
+      <p class="section-desc">从数据采集到上架的全链路架构，所有模块通过 SQLite 数据库串联。</p>
+    </div>
+
+    <div class="arch-container reveal">
+      <!-- Desktop flow -->
+      <div class="arch-flow">
+        <div class="arch-node">
+          <div class="arch-icon"><i class="fa-brands fa-alipay"></i></div>
+          <div class="arch-name">1688 API</div>
+          <div class="arch-tech">数据采集</div>
+        </div>
+        <div class="arch-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+
+        <div class="arch-node">
+          <div class="arch-icon"><i class="fa-solid fa-database"></i></div>
+          <div class="arch-name">SQLite DB</div>
+          <div class="arch-tech">持久化存储</div>
+        </div>
+        <div class="arch-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+
+        <div class="arch-node">
+          <div class="arch-icon"><i class="fa-solid fa-microchip"></i></div>
+          <div class="arch-name">DeepSeek AI</div>
+          <div class="arch-tech">评分 + 内容</div>
+        </div>
+        <div class="arch-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+
+        <div class="arch-node">
+          <div class="arch-icon"><i class="fa-solid fa-gauge-high"></i></div>
+          <div class="arch-name">Scoring Engine</div>
+          <div class="arch-tech">多维度打分</div>
+        </div>
+        <div class="arch-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+
+        <div class="arch-node">
+          <div class="arch-icon"><i class="fa-solid fa-pen-fancy"></i></div>
+          <div class="arch-name">Content Gen</div>
+          <div class="arch-tech">文案生成</div>
+        </div>
+        <div class="arch-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+
+        <div class="arch-node" style="border-color: rgba(52,199,89,0.3);">
+          <div class="arch-icon"><i class="fa-solid fa-display"></i></div>
+          <div class="arch-name">Dashboard</div>
+          <div class="arch-tech">人工审核</div>
+        </div>
+        <div class="arch-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+
+        <div class="arch-node" style="border-color: rgba(0,113,227,0.3);">
+          <div class="arch-icon"><i class="fa-brands fa-shopify"></i></div>
+          <div class="arch-name">Shopify</div>
+          <div class="arch-tech">一键发布</div>
+        </div>
+      </div>
+
+      <!-- Mobile flow -->
+      <div class="arch-mobile-flow">
+        <div class="arch-node"><div class="arch-icon"><i class="fa-brands fa-alipay"></i></div><div class="arch-name">1688 API</div><div class="arch-tech">数据采集</div></div>
+        <div class="arch-arrow-down"><i class="fa-solid fa-arrow-down"></i></div>
+        <div class="arch-node"><div class="arch-icon"><i class="fa-solid fa-database"></i></div><div class="arch-name">SQLite DB</div><div class="arch-tech">持久化存储</div></div>
+        <div class="arch-arrow-down"><i class="fa-solid fa-arrow-down"></i></div>
+        <div class="arch-node"><div class="arch-icon"><i class="fa-solid fa-microchip"></i></div><div class="arch-name">DeepSeek AI</div><div class="arch-tech">评分 + 内容</div></div>
+        <div class="arch-arrow-down"><i class="fa-solid fa-arrow-down"></i></div>
+        <div class="arch-node"><div class="arch-icon"><i class="fa-solid fa-gauge-high"></i></div><div class="arch-name">Scoring Engine</div><div class="arch-tech">多维度打分</div></div>
+        <div class="arch-arrow-down"><i class="fa-solid fa-arrow-down"></i></div>
+        <div class="arch-node"><div class="arch-icon"><i class="fa-solid fa-pen-fancy"></i></div><div class="arch-name">Content Gen</div><div class="arch-tech">文案生成</div></div>
+        <div class="arch-arrow-down"><i class="fa-solid fa-arrow-down"></i></div>
+        <div class="arch-node" style="border-color: rgba(52,199,89,0.3);"><div class="arch-icon"><i class="fa-solid fa-display"></i></div><div class="arch-name">Dashboard</div><div class="arch-tech">人工审核</div></div>
+        <div class="arch-arrow-down"><i class="fa-solid fa-arrow-down"></i></div>
+        <div class="arch-node" style="border-color: rgba(0,113,227,0.3);"><div class="arch-icon"><i class="fa-brands fa-shopify"></i></div><div class="arch-name">Shopify</div><div class="arch-tech">一键发布</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TECH STACK ===== -->
+<section class="section section-dark" id="tech">
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="section-label light">技术栈 · Technology</div>
+      <h2 class="section-title light">驱动这一切的核心技术</h2>
+      <p class="section-desc light">现代化 Python 技术栈，AI 驱动，全自动化管线。</p>
+    </div>
+
+    <div class="tech-grid reveal">
+      <div class="tech-item">
+        <div class="tech-icon"><i class="fa-brands fa-python" style="color:#3776AB;"></i></div>
+        <div class="tech-name">Python 3.12</div>
+        <div class="tech-desc">核心开发语言</div>
+      </div>
+      <div class="tech-item">
+        <div class="tech-icon"><i class="fa-solid fa-microchip" style="color:#00A67E;"></i></div>
+        <div class="tech-name">DeepSeek API</div>
+        <div class="tech-desc">AI 评分 & 内容生成</div>
+      </div>
+      <div class="tech-item">
+        <div class="tech-icon"><i class="fa-solid fa-robot" style="color:#FF6B35;"></i></div>
+        <div class="tech-name">CrewAI</div>
+        <div class="tech-desc">多 AI Agent 编排</div>
+      </div>
+      <div class="tech-item">
+        <div class="tech-icon"><i class="fa-solid fa-database" style="color:#F29111;"></i></div>
+        <div class="tech-name">SQLite</div>
+        <div class="tech-desc">本地数据持久化</div>
+      </div>
+      <div class="tech-item">
+        <div class="tech-icon"><i class="fa-brands fa-shopify" style="color:#7AB55C;"></i></div>
+        <div class="tech-name">Shopify API</div>
+        <div class="tech-desc">商品自动上架</div>
+      </div>
+      <div class="tech-item">
+        <div class="tech-icon"><i class="fa-solid fa-chart-simple" style="color:#0071E3;"></i></div>
+        <div class="tech-name">Streamlit</div>
+        <div class="tech-desc">Dashboard 展示</div>
+      </div>
+      <div class="tech-item">
+        <div class="tech-icon"><i class="fa-solid fa-diagram-project" style="color:#AF52DE;"></i></div>
+        <div class="tech-name">Crawlbase</div>
+        <div class="tech-desc">1688 页面抓取</div>
+      </div>
+      <div class="tech-item">
+        <div class="tech-icon"><i class="fa-regular fa-clock" style="color:#FF9F0A;"></i></div>
+        <div class="tech-name">APScheduler</div>
+        <div class="tech-desc">定时任务调度</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="footer-logo">CB<span>•</span>Auto</div>
+  <p class="footer-text">
+    Cross-Border Automation Pipeline · 1688 → Shopify<br>
+    Built with Python, DeepSeek AI & CrewAI · 电商自动化工作流演示
+  </p>
+</footer>
+
+<script>
+// ─── Intersection Observer for scroll reveals ───
+(function() {
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+  
+  revealEls.forEach(el => observer.observe(el));
+
+  // Also observe pipeline steps
+  const stepObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.2, rootMargin: '0px 0px -60px 0px' });
+
+  document.querySelectorAll('.pipeline-step').forEach(el => stepObserver.observe(el));
+})();
+
+// ─── Animated counters ───
+(function() {
+  const counters = document.querySelectorAll('.counter');
+  
+  const animateCounter = (el) => {
+    const target = parseInt(el.getAttribute('data-target'), 10);
+    if (isNaN(target)) return;
+    const duration = 1800;
+    const startTime = performance.now();
+    const startVal = 0;
+    
+    const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+    
+    const update = (currentTime) => {
+      const elapsed = currentTime - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const easedProgress = easeOutCubic(progress);
+      const current = Math.round(startVal + (target - startVal) * easedProgress);
+      el.textContent = current;
+      
+      if (progress < 1) {
+        requestAnimationFrame(update);
+      } else {
+        el.textContent = target;
+      }
+    };
+    
+    requestAnimationFrame(update);
+  };
+
+  const counterObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const el = entry.target;
+        animateCounter(el);
+        counterObserver.unobserve(el);
+      }
+    });
+  }, { threshold: 0.3 });
+
+  counters.forEach(el => counterObserver.observe(el));
+
+  // Also handle hero counters (different section)
+  const heroObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.querySelectorAll('.counter').forEach(el => {
+          // Check if already animated
+          if (!el.dataset.animated) {
+            el.dataset.animated = 'true';
+            animateCounter(el);
+          }
+        });
+        heroObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.3 });
+  
+  const heroSection = document.querySelector('.hero');
+  if (heroSection) heroObserver.observe(heroSection);
+})();
+
+// ─── Smooth scroll for nav links ───
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', function(e) {
+    e.preventDefault();
+    const target = document.querySelector(this.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+
+console.log('📦 CB•Auto — Cross-Border Automation Workflow Demo');
+console.log('📊 99 products scanned · 39 scored · 40 pending review');
+console.log('🚀 Built with Python, DeepSeek AI & CrewAI');
+</script>
+</body>
+</html>

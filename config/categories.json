@@ -1,0 +1,41 @@
+{
+  "_note": "每日扫描的商品类别配置 — 5个品类 × 20件 = 100件",
+  "categories": [
+    {
+      "keyword": "无线蓝牙耳机",
+      "market": "US",
+      "platform": "Amazon",
+      "enabled": true
+    },
+    {
+      "keyword": "手机壳",
+      "market": "US",
+      "platform": "Amazon",
+      "enabled": true
+    },
+    {
+      "keyword": "智能手表表带",
+      "market": "US",
+      "platform": "Amazon",
+      "enabled": true
+    },
+    {
+      "keyword": "车载手机支架",
+      "market": "US",
+      "platform": "Amazon",
+      "enabled": true
+    },
+    {
+      "keyword": "无线充电器",
+      "market": "US",
+      "platform": "Amazon",
+      "enabled": true
+    }
+  ],
+  "settings": {
+    "products_per_category": 20,
+    "top_n": 50,
+    "schedule_time": "06:00",
+    "schedule_enabled": false
+  }
+}

@@ -1,0 +1,45 @@
+# ── 敏感信息 (绝不能上传) ──
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+config/credentials*
+
+# ── Python ──
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ── Node ──
+node_modules/
+package-lock.json
+npm-debug.log*
+
+# ── 数据与缓存 (业务数据/本地图库不公开) ──
+data/*.db
+data/*.sqlite*
+data/pending/
+data/product_images/
+data/nexus_candidates/
+data/product_gallery/
+data/product_images_cleaned/
+data/product_images_white/
+images/
+research_images/
+data/reports/*.json
+!data/reports/*.md
+*.log
+logs/
+
+# ── 系统 ──
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

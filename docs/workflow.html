@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>跨境电商 AI 自动化 · 工作流</title>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, 'PingFang SC', 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    background: #f5f5f7;
+    color: #1d1d1f;
+    padding: 40px 24px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container { max-width: 900px; margin: 0 auto; }
+
+  /* ── 头部 ── */
+  .header { text-align: center; margin-bottom: 48px; }
+  .header h1 { font-size: 32px; font-weight: 700; letter-spacing: -0.5px; }
+  .header .sub { font-size: 15px; color: #86868b; margin-top: 8px; line-height: 1.6; }
+  .header .badge {
+    display: inline-block; margin-top: 12px; padding: 4px 14px;
+    background: #e8f8ee; color: #248a3d; border-radius: 20px;
+    font-size: 13px; font-weight: 500;
+  }
+
+  /* ── 阶段标题 ── */
+  .phase { text-align: center; margin: 48px 0 24px; position: relative; }
+  .phase .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; border-radius: 50%;
+    font-size: 14px; font-weight: 700; margin-bottom: 8px;
+  }
+  .phase h2 { font-size: 20px; font-weight: 700; }
+  .phase p { font-size: 13px; color: #86868b; margin-top: 4px; }
+
+  /* ── 步骤卡片 ── */
+  .steps { display: flex; flex-direction: column; gap: 12px; }
+  .step {
+    display: flex; align-items: flex-start; gap: 16px;
+    background: #fff; border-radius: 12px; padding: 20px 24px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .step-icon {
+    flex-shrink: 0; width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; margin-top: 2px;
+  }
+  .step-content { flex: 1; min-width: 0; }
+  .step-content .title { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .step-content .desc { font-size: 13px; color: #86868b; line-height: 1.6; }
+  .step-content .meta {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-top: 8px; padding: 2px 10px; border-radius: 10px;
+    font-size: 11px; font-weight: 500;
+  }
+  .auto { background: #e8f8ee; color: #248a3d; }
+  .manual { background: #fef5e8; color: #b86200; }
+  .wait { background: #e8f0fe; color: #0071e3; }
+
+  .arrow {
+    text-align: center; color: #d2d2d7; font-size: 20px;
+    padding: 4px 0;
+  }
+
+  /* ── 颜色 ── */
+  .c-blue { background: #e8f0fe; }
+  .c-green { background: #e8f8ee; }
+  .c-orange { background: #fef5e8; }
+  .c-purple { background: #f0e8fe; }
+  .c-red { background: #fde8e8; }
+  .c-gray { background: #f0f0f0; }
+
+  /* ── 底部总结 ── */
+  .summary {
+    margin-top: 48px; background: #fff; border-radius: 12px;
+    padding: 24px 32px; box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .summary h3 { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+  .summary table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .summary th { text-align: left; padding: 8px; color: #86868b; font-weight: 500; border-bottom: 1px solid #e8e8ed; }
+  .summary td { padding: 8px; border-bottom: 1px solid #f2f2f7; }
+
+  @media (max-width: 600px) {
+    body { padding: 24px 16px; }
+    .step { padding: 16px; }
+    .header h1 { font-size: 24px; }
+  }
+
+  /* ── 流程图箭头（大屏） ── */
+  .flow-row {
+    display: flex; align-items: center; gap: 8px;
+    background: #fff; border-radius: 12px; padding: 16px 20px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    flex-wrap: wrap; justify-content: center;
+  }
+  .flow-item { text-align: center; padding: 8px 12px; border-radius: 8px; min-width: 64px; }
+  .flow-item .num { font-size: 18px; font-weight: 700; }
+  .flow-item .lbl { font-size: 10px; opacity: 0.7; margin-top: 2px; }
+  .flow-arr { color: #d2d2d7; font-size: 14px; }
+  .f-d { background: #f5f5f7; color: #86868b; }
+  .f-a { background: #e8f0fe; color: #0071e3; }
+  .f-c { background: #e8f8ee; color: #30d158; }
+  .f-t { background: #fef5e8; color: #b86200; }
+  .f-w { background: #e8f8ee; color: #248a3d; }
+  .f-l { background: #f5f5f7; color: #aeaeb2; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- ═══════════ 头部 ═══════════ -->
+<div class="header">
+  <h1>跨境电商 AI 自动化工作流</h1>
+  <div class="sub">
+    从 1688 选品，AI 自动分析与撰写，人工确认后发布到海外店铺<br>
+    全程只需你每周抽出 10 分钟审核发布
+  </div>
+  <div class="badge">全自动运行 · 每周审核 1 次</div>
+</div>
+
+<!-- ═══════════ 快速总览 ═══════════ -->
+<div class="flow-row">
+  <div class="flow-item f-d"><div class="num">采集</div><div class="lbl">自动</div></div>
+  <div class="flow-arr">→</div>
+  <div class="flow-item f-a"><div class="num">分析</div><div class="lbl">AI 自动</div></div>
+  <div class="flow-arr">→</div>
+  <div class="flow-item f-c"><div class="num">评分</div><div class="lbl">AI 自动</div></div>
+  <div class="flow-arr">→</div>
+  <div class="flow-item f-t"><div class="num">待审</div><div class="lbl">等你确认</div></div>
+  <div class="flow-arr">→</div>
+  <div class="flow-item f-w"><div class="num">上架</div><div class="lbl">自动发布</div></div>
+  <div class="flow-arr">→</div>
+  <div class="flow-item f-l"><div class="num">复盘</div><div class="lbl">AI 优化</div></div>
+</div>
+
+<!-- ═══════════ 阶段一：采集 ═══════════ -->
+<div class="phase">
+  <div class="num c-blue" style="color:#0071e3;">1</div>
+  <h2>商品采集</h2>
+  <p>系统自动从 1688 搜索商品，提取数据并入库<br>无需人工干预</p>
+</div>
+
+<div class="steps">
+  <div class="step">
+    <div class="step-icon c-blue">🔍</div>
+    <div class="step-content">
+      <div class="title">自动搜索</div>
+      <div class="desc">每天早上 6 点（或手动触发），系统自动打开浏览器，按你配置的关键词在 1688 搜索商品。目前支持 5 个品类同时扫描，每个品类取前 20 件商品。</div>
+      <div class="meta auto">全自动</div>
+    </div>
+  </div>
+  <div class="arrow">↓</div>
+  <div class="step">
+    <div class="step-icon c-blue">📋</div>
+    <div class="step-content">
+      <div class="title">数据提取</div>
+      <div class="desc">提取商品标题、价格区间、月销量、供应商、主图链接等关键信息。同时保留原始数据供后续分析。</div>
+      <div class="meta auto">全自动</div>
+    </div>
+  </div>
+  <div class="arrow">↓</div>
+  <div class="step">
+    <div class="step-icon c-blue">🔄</div>
+    <div class="step-content">
+      <div class="title">标准化 + 去重</div>
+      <div class="desc">将"¥35-¥68"转为标准价格格式（35-68 元），"月销 2500+"转为纯数字。同一商品不会重复入库——按 URL、商品 ID、标题相似度三重去重。</div>
+      <div class="meta auto">全自动</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ 阶段二：分析 ═══════════ -->
+<div class="phase">
+  <div class="num c-purple" style="color:#7c3aed;">2</div>
+  <h2>AI 分析</h2>
+  <p>调用 DeepSeek 模型，多角度分析商品价值<br>全程无需人工介入</p>
+</div>
+
+<div class="steps">
+  <div class="step">
+    <div class="step-icon c-purple">📊</div>
+    <div class="step-content">
+      <div class="title">市场分析（3 个 AI 协作）</div>
+      <div class="desc">
+        <strong>分析师：</strong>提取商品特征、成本结构、供应商实力<br>
+        <strong>研究员：</strong>分析海外市场需求、竞品格局、定价空间<br>
+        <strong>文案师：</strong>生成英文标题、5 个核心卖点、产品描述、SEO 关键词
+      </div>
+      <div class="meta auto">全自动</div>
+    </div>
+  </div>
+  <div class="arrow">↓</div>
+  <div class="step">
+    <div class="step-icon c-purple">💰</div>
+    <div class="step-content">
+      <div class="title">利润计算</div>
+      <div class="desc">
+        不是 AI 估算，是按真实公式逐项计算：<br>
+        采购价 + 国内运费 + 国际物流 + 包装 + 平台佣金(15%) + 支付手续费(3.5%) + 关税 + 广告费 + 退款损耗<br>
+        <strong>输出：</strong>总成本、毛利率、净利率、ROI、盈亏平衡价
+      </div>
+      <div class="meta auto">全自动</div>
+    </div>
+  </div>
+  <div class="arrow">↓</div>
+  <div class="step">
+    <div class="step-icon c-purple">⭐</div>
+    <div class="step-content">
+      <div class="title">爆款评分</div>
+      <div class="desc">
+        从 5 个维度打分（每项 0-100 分）：<br>
+        <strong>市场需求</strong>（权重 30%）— 该品类在海外是否有稳定需求<br>
+        <strong>竞争程度</strong>（权重 20%）— 红海还是蓝海<br>
+        <strong>利润空间</strong>（权重 25%）— 3-5 倍定价是否可行<br>
+        <strong>海外适配</strong>（权重 15%）— 是否需要认证、物流友好度<br>
+        <strong>视觉传播</strong>（权重 10%）— 是否适合 TikTok / Instagram 展示<br>
+        综合评分 ≥ 70 分 → "值得测试"
+      </div>
+      <div class="meta auto">全自动</div>
+    </div>
+  </div>
+  <div class="arrow">↓</div>
+  <div class="step">
+    <div class="step-icon c-purple">📝</div>
+    <div class="step-content">
+      <div class="title">生成 Listing</div>
+      <div class="desc">自动写出完整的英文商品页面：标题（含 SEO 关键词）、5 条卖点、产品描述、15-20 个搜索关键词、TikTok 短视频脚本、广告文案。</div>
+      <div class="meta auto">全自动</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ 阶段三：审核 ═══════════ -->
+<div class="phase">
+  <div class="num c-orange" style="color:#b86200;">3</div>
+  <h2>人工审核</h2>
+  <p>全流程中唯一需要你参与的环节<br>AI 已做完所有工作，你只需确认和定价</p>
+</div>
+
+<div class="steps">
+  <div class="step">
+    <div class="step-icon c-orange">📋</div>
+    <div class="step-content">
+      <div class="title">AI 完成 → 存入待审队列</div>
+      <div class="desc">所有分析完成后，系统自动将商品存入待审队列。你在仪表盘上可以看到待审数量。</div>
+      <div class="meta auto">全自动</div>
+    </div>
+  </div>
+  <div class="arrow">↓</div>
+  <div class="step">
+    <div class="step-icon c-orange">👀</div>
+    <div class="step-content">
+      <div class="title">查看待审列表</div>
+      <div class="desc">
+        运行命令查看所有待审核商品：<br>
+        <code style="background:#f5f5f7;padding:1px 6px;border-radius:4px;font-size:12px;">python scripts/publish_product.py list</code><br>
+        返回结果包含商品 ID、AI 评分、评分结论
+      </div>
+      <div class="meta wait">等你操作</div>
+    </div>
+  </div>
+  <div class="arrow">↓</div>
+  <div class="step">
+    <div class="step-icon c-orange">🔍</div>
+    <div class="step-content">
+      <div class="title">查看详情</div>
+      <div class="desc">
+        查看 AI 写的完整 Listing：标题、卖点、描述、建议售价：<br>
+        <code style="background:#f5f5f7;padding:1px 6px;border-radius:4px;font-size:12px;">python scripts/publish_product.py view &lt;商品ID&gt;</code>
+      </div>
+      <div class="meta wait">等你操作</div>
+    </div>
+  </div>
+  <div class="arrow">↓</div>
+  <div class="step">
+    <div class="step-icon c-orange">🚀</div>
+    <div class="step-content">
+      <div class="title">定价 → 发布</div>
+      <div class="desc">
+        填入售价和库存，确认发布到 TikTok Shop / Shopify：<br>
+        <code style="background:#f5f5f7;padding:1px 6px;border-radius:4px;font-size:12px;">python scripts/publish_product.py publish &lt;ID&gt; --price 39.99 --quantity 50</code><br>
+        定价必须由你确认，因为只有你知道真实的物流成本。
+      </div>
+      <div class="meta manual">唯一人工步骤</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ 阶段四：上架 ═══════════ -->
+<div class="phase">
+  <div class="num c-green" style="color:#248a3d;">4</div>
+  <h2>上架 & 销售追踪</h2>
+  <p>自动发布到 TikTok Shop，持续跟踪销售表现<br>无需人工干预</p>
+</div>
+
+<div class="steps">
+  <div class="step">
+    <div class="step-icon c-green">📤</div>
+    <div class="step-content">
+      <div class="title">自动上架</div>
+      <div class="desc">你确认发布后，系统自动调用 TikTok Shop API 创建商品，上传标题、描述、图片、价格、库存、SEO 信息。</div>
+      <div class="meta auto">全自动</div>
+    </div>
+  </div>
+  <div class="arrow">↓</div>
+  <div class="step">
+    <div class="step-icon c-green">📊</div>
+    <div class="step-content">
+      <div class="title">销售数据同步</div>
+      <div class="desc">每天自动拉取 TikTok Shop 的订单数据，记录每个商品的销量、收入、退单，建立"商品 → 销售表现"的关联。</div>
+      <div class="meta auto">全自动</div>
+    </div>
+  </div>
+  <div class="arrow">↓</div>
+  <div class="step">
+    <div class="step-icon c-green">🏆</div>
+    <div class="step-content">
+      <div class="title">自动判定赢家 / 输家</div>
+      <div class="desc">
+        满足以下全部条件 → <strong style="color:#248a3d;">赢家</strong>：卖超 10 件、净利率 > 15%、ROI > 50%<br>
+        不满足 → <strong style="color:#aeaeb2;">输家</strong>：自动标记停止推广<br>
+        所有判定基于真实销售数据，不是 AI 预测。
+      </div>
+      <div class="meta auto">全自动</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ 阶段五：复盘 ═══════════ -->
+<div class="phase">
+  <div class="num c-red" style="color:#bf3a2b;">5</div>
+  <h2>AI 复盘 → 下一轮</h2>
+  <p>系统自我优化，告诉你下一批该找什么商品</p>
+</div>
+
+<div class="steps">
+  <div class="step">
+    <div class="step-icon c-red">🔄</div>
+    <div class="step-content">
+      <div class="title">AI 复盘分析</div>
+      <div class="desc">
+        每周自动分析：赢家有什么共同特征？输家为什么失败？<br>
+        输出：<strong>下一轮选品策略</strong>——推荐关键词、价格区间、品类方向
+      </div>
+      <div class="meta auto">全自动</div>
+    </div>
+  </div>
+  <div class="arrow">↓</div>
+  <div class="step">
+    <div class="step-icon c-red">📈</div>
+    <div class="step-content">
+      <div class="title">优化选品方向</div>
+      <div class="desc">
+        AI 告诉你："蓝牙耳机品类赢家率 60%，建议加大家居品类投入。$25-$40 价格区间表现最好。"<br>
+        <strong>注意：</strong>AI 只给建议，不改评分权重。权重调整需要你人工决定。
+      </div>
+      <div class="meta auto">全自动</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ 一条商品的完整生命周期 ═══════════ -->
+<div class="phase">
+  <div class="num c-gray" style="color:#86868b;">●</div>
+  <h2>一条商品的完整生命周期</h2>
+</div>
+
+<div class="flow-row" style="justify-content:center;">
+  <div class="flow-item f-d"><div class="num">已发现</div><div class="lbl">采集入库</div></div>
+  <div class="flow-arr">→</div>
+  <div class="flow-item f-a"><div class="num">已分析</div><div class="lbl">AI 评分</div></div>
+  <div class="flow-arr">→</div>
+  <div class="flow-item f-c"><div class="num">候选池</div><div class="lbl">等待审核</div></div>
+  <div class="flow-arr">→</div>
+  <div class="flow-item f-t"><div class="num">测试中</div><div class="lbl">已上架</div></div>
+  <div class="flow-arr">→</div>
+  <div class="flow-item f-w"><div class="num">赢家</div><div class="lbl">继续卖</div></div>
+  <div class="flow-item f-l"><div class="num">输家</div><div class="lbl">停止</div></div>
+</div>
+
+<!-- ═══════════ 你每周要做什么 ═══════════ -->
+<div class="summary">
+  <h3>你每周需要做的事（总共约 10 分钟）</h3>
+  <table>
+    <tr><th style="width:100px;">频率</th><th>操作</th><th>命令</th></tr>
+    <tr><td>每天</td><td>什么都不用做</td><td style="color:#aeaeb2;">系统自动运行</td></tr>
+    <tr><td>每周 1 次</td><td>查看待审商品</td><td><code style="background:#f5f5f7;padding:1px 6px;border-radius:4px;">python scripts/publish_product.py list</code></td></tr>
+    <tr><td>每周 1 次</td><td>审核并发布</td><td><code style="background:#f5f5f7;padding:1px 6px;border-radius:4px;">python scripts/publish_product.py publish &lt;ID&gt; --price 39.99 --quantity 50</code></td></tr>
+    <tr><td>偶发</td><td>1688 登录过期时扫码</td><td style="color:#aeaeb2;">浏览器自动打开，你扫码即可</td></tr>
+  </table>
+</div>
+
+<!-- ═══════════ 底部 ═══════════ -->
+<div style="text-align:center; margin-top:48px; padding:24px; color:#aeaeb2; font-size:12px; border-top:1px solid #e8e8ed;">
+  AI 跨境电商自动化系统 v2.0 &nbsp;·&nbsp; 基于 DeepSeek + crewAI + browser-use
+</div>
+
+</div>
+</body>
+</html>
