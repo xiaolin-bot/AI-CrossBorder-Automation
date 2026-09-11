@@ -38,6 +38,12 @@ data/reports/*.json
 *.log
 logs/
 
+# ── 视频生成输出 (大文件不上公开仓库) ──
+data/videos/
+*.mp4
+*.avi
+*.mov
+
 # ── 系统 ──
 .DS_Store
 Thumbs.db
